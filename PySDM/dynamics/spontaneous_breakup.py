@@ -1,5 +1,5 @@
 """
-Created at 05.13.21 by jb-mackay
+Created at 10.05.21 by jb-mackay
 """
 
 import numpy as np
@@ -11,13 +11,13 @@ import warnings
 # checks that timestep is within this range
 default_dt_coal_range = (.1 * si.second, 100 * si.second)
 
-
+# TODO: define some a rate function
 class SpontaneousBreakup:
 
     def __init__(self,
                  breakup_rate, # rate function
                  fragmentation, # frag function 
-                 seed=None, # rng seed
+                 seed=None,
                  croupier=None,
                  optimized_random=False,
                  substeps: int = 1,
@@ -118,66 +118,34 @@ class SpontaneousBreakup:
         rand = self.rnd_opt.get_random_arrays() # does event occur
         rand_frag = self.rnd_opt_frag.get_random_arrays() # for # fragments
         
-        # (3a) Compute the probability of spontaneous breakup
-        self.compute_probability(self.prob, self.is_first_in_pair)
+        # (2) Compute the probability of spontaneous breakup
+        self.compute_probability(self.prob)
         
-        # (3b) Compute the number of fragments
-        self.compute_n_fragment(self.n_fragment, rand_frag, self.is_first_in_pair)
-        
-        # (4) Compute gamma...
-        self.compute_gamma(self.prob, rand, self.is_first_in_pair)
+        # (3) Compute the number of fragments
+        self.compute_n_fragment(self.n_fragment, rand_frag)
+
+        # (4) Compute gamma
+        self.compute_gamma(self.prob, rand)
         
         # (5) Perform the collisional-breakup step: 
-        self.core.particles.breakup(gamma=self.prob, n_fragment=self.n_fragment, is_first_in_pair=self.is_first_in_pair)
+        self.core.particles.spontaneous_breakup(gamma=self.prob, n_fragment=self.n_fragment)
         
         if self.adaptive:
             self.core.particles.cut_working_length(self.core.particles.adaptive_sdm_end(self.dt_left))
 
-    # (3) TODO: Does spont breakup occur?
-    def compute_probability(self, prob, is_first_in_pair):
-        self.kernel(self.kernel_temp, is_first_in_pair) # args: 1: where to put output (hint: temp storage), other args
-        self.coal_eff(self.coal_eff_temp, is_first_in_pair)
-        self.coal_eff_temp *= self.neg_ones
-        self.coal_eff_temp -= self.neg_ones
-        # P_jk = max(xi_j, xi_k)*P_jk*E_c
-        prob.max(self.core.particles['n'], is_first_in_pair)
-        prob *= self.kernel_temp
-        prob *= self.coal_eff_temp
+    # (2) TODO: Does spont breakup occur?
+    def compute_probability(self, prob):
+        self.breakup_rate(self.breakup_rate_temp)
+        # P_j = xi_j*P_j
+        prob = self.core.particles['n']
+        prob *= self.breakup_rate_temp
 
         self.core.normalize(prob, self.norm_factor_temp)
         
-    # (4a) Compute n_fragment
-    def compute_n_fragment(self, n_fragment, u01, is_first_in_pair):
-        self.fragmentation(n_fragment, u01, is_first_in_pair)
+    # (3) Compute n_fragment
+    def compute_n_fragment(self, n_fragment, u01):
+        self.fragmentation(n_fragment, u01)
 
-    # (4) Compute gamma, i.e. whether the collision leads to breakup
-    def compute_gamma(self, prob, rand, is_first_in_pair):
-        if self.adaptive:
-            self.core.backend.adaptive_sdm_gamma(
-                prob,
-                self.core.particles['n'],
-                self.core.particles["cell id"],
-                self.dt_left,
-                self.core.dt,
-                self.dt_coal_range,
-                is_first_in_pair,
-                self.stats_n_substep,
-                self.stats_dt_min
-            )
-            if self.stats_dt_min.amin() == self.dt_coal_range[0]:
-                warnings.warn("breakup adaptive time-step reached dt_min")
-        else:
-            prob /= self.__substeps
-            
-        # src is ../backends/numba/impl/_algorithmic_methods.py, line 149
-        self.core.backend.compute_gamma(
-            prob,
-            rand,
-            self.core.particles['n'],
-            self.core.particles["cell id"],
-            self.collision_rate_deficit,
-            self.collision_rate,
-            is_first_in_pair
-        )
-        
-
+# Compute gamma, i.e. whether the collision leads to breakup
+def compute_gamma(self, prob, rand):
+    

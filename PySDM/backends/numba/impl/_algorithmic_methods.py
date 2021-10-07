@@ -173,6 +173,28 @@ class AlgorithmicMethods:
                                             attributes.data, gamma.data, n_fragment.data, healthy.data,
                                             is_first_in_pair.indicator.data)
         
+    ## TODO: Ben implement spontaneous breakup
+    @staticmethod
+    @numba.njit(**conf.JIT_FLAGS)
+    def spontaneous_breakup_body(n, idx, length, attributes, gamma, n_fragment, healthy):
+        for i in numba.prange(length):
+            # no spontaneous breakup occurs
+            if gamma[i] == 0:
+                continue
+            # breakup does occur
+            if n_fragment > 0:
+                n[i] = n[i] * int(n_fragment[i])
+                # what is this?
+                # for a in range(0, len(attributes)):
+                #     attributes[a, k] += gamma[i] * attributes[a, j]
+                #     attributes[a, k] /= n_fragment[i]
+
+    @staticmethod
+    def spontaneous_breakup(n, idx, length, attributes, gamma, n_fragment, healthy):
+        AlgorithmicMethods.breakup_body(n.data, idx.data, length,
+                                            attributes.data, gamma.data, n_fragment.data, healthy.data,
+                                            )
+    
     # Emily: SLAMS fragmentation function
     @numba.njit(**{**conf.JIT_FLAGS})
     def slams_fragmentation_body(n_fragment, probs, rand):
