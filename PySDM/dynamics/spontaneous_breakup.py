@@ -146,6 +146,7 @@ class SpontaneousBreakup:
     def compute_n_fragment(self, n_fragment, u01):
         self.fragmentation(n_fragment, u01)
 
-# Compute gamma, i.e. whether the collision leads to breakup
-def compute_gamma(self, prob, rand):
-    
+    # Compute gamma, i.e. whether the collision leads to breakup
+    # TODO: move to backend?
+    def compute_gamma(self, prob, rand):
+        return
