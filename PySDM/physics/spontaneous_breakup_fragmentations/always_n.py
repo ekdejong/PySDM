@@ -10,7 +10,7 @@ class SpontaneousAlwaysN:
         self.zeros = None
         
 
-    def __call__(self, output):
+    def __call__(self, output, u01):
         output *= self.zeros
         output += self.N_vec
         

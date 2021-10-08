@@ -137,7 +137,7 @@ class SpontaneousBreakup:
     def compute_probability(self, prob):
         self.breakup_rate(self.breakup_rate_temp)
         # P_j = xi_j*P_j
-        prob = self.core.particles['n']
+        prob[:] = self.core.particles['n'] # in other version, not using prob =; 
         prob *= self.breakup_rate_temp
 
         self.core.normalize(prob, self.norm_factor_temp)

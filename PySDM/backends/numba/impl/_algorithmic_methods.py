@@ -191,7 +191,7 @@ class AlgorithmicMethods:
 
     @staticmethod
     def spontaneous_breakup(n, idx, length, attributes, gamma, n_fragment, healthy):
-        AlgorithmicMethods.breakup_body(n.data, idx.data, length,
+        AlgorithmicMethods.spontaneous_breakup_body(n.data, idx.data, length,
                                             attributes.data, gamma.data, n_fragment.data, healthy.data,
                                             )
     

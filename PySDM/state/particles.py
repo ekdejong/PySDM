@@ -165,7 +165,7 @@ class Particles:
                 attr.mark_updated()
 
     ## TODO Ben: def spontaneous_breakup(self, gamma=prob, n_fragment) gamma = prob of breakup occuring
-    def spontaneous_breakup(self, gamma, n_fragment, is_first_in_pair):
+    def spontaneous_breakup(self, gamma, n_fragment):
         self.core.bck.spontaneous_breakup(n=self['n'],
                               idx=self.__idx,
                               length=self.SD_num,
