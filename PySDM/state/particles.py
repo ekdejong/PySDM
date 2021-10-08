@@ -164,13 +164,13 @@ class Particles:
             if isinstance(attr, ExtensiveAttribute):
                 attr.mark_updated()
 
-    ## TODO Ben: def spontaneous_breakup(self, gamma=prob, n_fragment) gamma = prob of breakup occuring
-    def spontaneous_breakup(self, gamma, n_fragment):
+    ## TODO Ben: def spontaneous_breakup(self, gamma=prob, u01, n_fragment) gamma = prob of breakup occuring
+    def spontaneous_breakup(self, gamma, u01, n_fragment):
         self.core.bck.spontaneous_breakup(n=self['n'],
-                              idx=self.__idx,
                               length=self.SD_num,
                               attributes=self.get_extensive_attrs(),
                               gamma=gamma,
+                              u01=u01,
                               n_fragment=n_fragment,
                               healthy=self.__healthy_memory,
                              )

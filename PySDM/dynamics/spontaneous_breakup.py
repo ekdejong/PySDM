@@ -123,30 +123,19 @@ class SpontaneousBreakup:
         
         # (3) Compute the number of fragments
         self.compute_n_fragment(self.n_fragment, rand_frag)
-
-        # (4) Compute gamma
-        self.compute_gamma(self.prob, rand)
         
-        # (5) Perform the collisional-breakup step: 
-        self.core.particles.spontaneous_breakup(gamma=self.prob, n_fragment=self.n_fragment)
-        
+        # (4) Perform the collisional-breakup step: 
+        self.core.particles.spontaneous_breakup(gamma=self.prob, u01=rand, n_fragment=self.n_fragment)
         if self.adaptive:
             self.core.particles.cut_working_length(self.core.particles.adaptive_sdm_end(self.dt_left))
 
     # (2) TODO: Does spont breakup occur?
     def compute_probability(self, prob):
         self.breakup_rate(self.breakup_rate_temp)
-        # P_j = xi_j*P_j
-        prob[:] = self.core.particles['n'] # in other version, not using prob =; 
-        prob *= self.breakup_rate_temp
-
-        self.core.normalize(prob, self.norm_factor_temp)
+        prob[:] = self.breakup_rate_temp
+        # breakup_rate * dt = expected number of breakups in time dt
+        prob[:] *= self.core.dt
         
     # (3) Compute n_fragment
     def compute_n_fragment(self, n_fragment, u01):
         self.fragmentation(n_fragment, u01)
-
-    # Compute gamma, i.e. whether the collision leads to breakup
-    # TODO: move to backend?
-    def compute_gamma(self, prob, rand):
-        return

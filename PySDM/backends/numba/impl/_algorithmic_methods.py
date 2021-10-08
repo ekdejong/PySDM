@@ -176,23 +176,29 @@ class AlgorithmicMethods:
     ## TODO: Ben implement spontaneous breakup
     @staticmethod
     @numba.njit(**conf.JIT_FLAGS)
-    def spontaneous_breakup_body(n, idx, length, attributes, gamma, n_fragment, healthy):
+    def spontaneous_breakup_body(n, length, attributes, gamma, rand, n_fragment, healthy):
         for i in numba.prange(length):
+            gamma[i] = np.ceil(gamma[i] - rand[i])
             # no spontaneous breakup occurs
             if gamma[i] == 0:
                 continue
             # breakup does occur
-            if n_fragment > 0:
+            if n_fragment[i] > 0:
                 n[i] = n[i] * int(n_fragment[i])
                 # what is this?
-                # for a in range(0, len(attributes)):
+                # EJ: this changes the attributes and multiplicities when a coalescence occurs
+                for a in range(0, len(attributes)):
                 #     attributes[a, k] += gamma[i] * attributes[a, j]
-                #     attributes[a, k] /= n_fragment[i]
+                     attributes[a, i] /= n_fragment[i]
+            # should not be an issue unless n_frag < 1
+            if n[i] == 0:
+                healthy[0] = 0
 
     @staticmethod
-    def spontaneous_breakup(n, idx, length, attributes, gamma, n_fragment, healthy):
-        AlgorithmicMethods.spontaneous_breakup_body(n.data, idx.data, length,
-                                            attributes.data, gamma.data, n_fragment.data, healthy.data,
+    def spontaneous_breakup(n, length, attributes, gamma, u01, n_fragment, healthy):
+        AlgorithmicMethods.spontaneous_breakup_body(n.data, length,
+                                            attributes.data, gamma.data, u01.data, 
+                                            n_fragment.data, healthy.data,
                                             )
     
     # Emily: SLAMS fragmentation function
@@ -349,7 +355,6 @@ class AlgorithmicMethods:
     def normalize(prob, cell_id, cell_idx, cell_start, norm_factor, dt, dv):
         return AlgorithmicMethods.normalize_body(
             prob.data, cell_id.data, cell_idx.data, cell_start.data, norm_factor.data, dt, dv)
-
 
     @staticmethod
     @numba.njit(**{**conf.JIT_FLAGS, **{'parallel': False}})
