@@ -71,7 +71,7 @@ class SpontaneousBreakup:
         assert self.dt_coal_range[0] <= self.dt_coal_range[1]
 
         # init temporary storage; swap to Storage (see Condensation)
-        self.n_fragment = self.core.Storage.empty(self.core.n_sd, dtype=int)
+        self.n_fragment = self.core.Storage.empty(self.core.n_sd, dtype=float)
         self.breakup_rate_temp = self.core.Storage.empty(self.core.n_sd, dtype=float)
         self.norm_factor_temp = self.core.Storage.empty(self.core.mesh.n_cell, dtype=float)
         self.prob = self.core.Storage.empty(self.core.n_sd, dtype=float) # does the event happen?
