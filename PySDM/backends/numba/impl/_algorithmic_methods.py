@@ -300,6 +300,18 @@ class AlgorithmicMethods:
 
     @staticmethod
     @numba.njit(**conf.JIT_FLAGS)
+    def exponential_body(output, scaling, radii, idx, length, unit):
+        output[:] = 0
+        for i in numba.prange(length):
+            output[i] = np.exp(scaling * radii[idx[i]] / unit)
+
+    @staticmethod
+    def exponential(output, scaling, radii, unit):
+        return AlgorithmicMethods.exponential_body(
+            output.data, scaling, radii.data, radii.idx.data, len(radii), unit)
+
+    @staticmethod
+    @numba.njit(**conf.JIT_FLAGS)
     def interpolation_body(output, radius, factor, b, c):
         for i in numba.prange(len(radius)):
             r_id = int(factor * radius[i])
