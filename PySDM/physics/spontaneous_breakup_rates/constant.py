@@ -1,3 +1,6 @@
+'''
+Constant rate of breakup for particles of any size
+'''
 class Constant:
 
     def __init__(self, a):
