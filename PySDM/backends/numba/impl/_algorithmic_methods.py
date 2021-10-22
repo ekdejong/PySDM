@@ -173,6 +173,34 @@ class AlgorithmicMethods:
                                             attributes.data, gamma.data, n_fragment.data, healthy.data,
                                             is_first_in_pair.indicator.data)
         
+    ## TODO: Ben implement spontaneous breakup
+    @staticmethod
+    @numba.njit(**conf.JIT_FLAGS)
+    def spontaneous_breakup_body(n, length, attributes, gamma, rand, n_fragment, healthy):
+        for i in numba.prange(length):
+            gamma[i] = np.ceil(gamma[i] - rand[i])
+            # no spontaneous breakup occurs
+            if gamma[i] == 0:
+                continue
+            # breakup does occur
+            if n_fragment[i] > 0:
+                n[i] = n[i] * int(n_fragment[i])
+                # what is this?
+                # EJ: this changes the attributes and multiplicities when a coalescence occurs
+                for a in range(0, len(attributes)):
+                #     attributes[a, k] += gamma[i] * attributes[a, j]
+                     attributes[a, i] /= n_fragment[i]
+            # should not be an issue unless n_frag < 1
+            if n[i] == 0:
+                healthy[0] = 0
+
+    @staticmethod
+    def spontaneous_breakup(n, length, attributes, gamma, u01, n_fragment, healthy):
+        AlgorithmicMethods.spontaneous_breakup_body(n.data, length,
+                                            attributes.data, gamma.data, u01.data, 
+                                            n_fragment.data, healthy.data,
+                                            )
+    
     # Emily: SLAMS fragmentation function
     @numba.njit(**{**conf.JIT_FLAGS})
     def slams_fragmentation_body(n_fragment, probs, rand):
@@ -272,6 +300,18 @@ class AlgorithmicMethods:
 
     @staticmethod
     @numba.njit(**conf.JIT_FLAGS)
+    def exponential_body(output, scaling, radii, idx, length, unit):
+        output[:] = 0
+        for i in numba.prange(length):
+            output[i] = np.exp(scaling * radii[idx[i]] / unit)
+
+    @staticmethod
+    def exponential(output, scaling, radii, unit):
+        return AlgorithmicMethods.exponential_body(
+            output.data, scaling, radii.data, radii.idx.data, len(radii), unit)
+
+    @staticmethod
+    @numba.njit(**conf.JIT_FLAGS)
     def interpolation_body(output, radius, factor, b, c):
         for i in numba.prange(len(radius)):
             r_id = int(factor * radius[i])
@@ -327,7 +367,6 @@ class AlgorithmicMethods:
     def normalize(prob, cell_id, cell_idx, cell_start, norm_factor, dt, dv):
         return AlgorithmicMethods.normalize_body(
             prob.data, cell_id.data, cell_idx.data, cell_start.data, norm_factor.data, dt, dv)
-
 
     @staticmethod
     @numba.njit(**{**conf.JIT_FLAGS, **{'parallel': False}})

@@ -18,3 +18,5 @@ import PySDM.physics.particle_advection
 import PySDM.physics.hydrostatics
 import PySDM.physics.breakup_fragmentations
 import PySDM.physics.coalescence_efficiencies
+import PySDM.physics.spontaneous_breakup_fragmentations
+import PySDM.physics.spontaneous_breakup_rates
