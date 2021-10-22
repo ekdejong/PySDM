@@ -1,5 +1,7 @@
 """
-Created at 10.05.21 by jb-mackay
+Single particle spontaneous breakup into uniformly sized fragments.
+
+Created at 10.05.21 by jb-mackay & edejong
 """
 
 import numpy as np
@@ -114,7 +116,7 @@ class SpontaneousBreakup:
             self.rnd_opt_frag.reset()
 
     def step(self):
-        # (1) Make the superdroplet list and random numbers for fragmentation
+        # (1) Make the random numbers for fragmentation
         rand = self.rnd_opt.get_random_arrays() # does event occur
         rand_frag = self.rnd_opt_frag.get_random_arrays() # for # fragments
         
@@ -129,7 +131,7 @@ class SpontaneousBreakup:
         if self.adaptive:
             self.core.particles.cut_working_length(self.core.particles.adaptive_sdm_end(self.dt_left))
 
-    # (2) TODO: Does spont breakup occur?
+    # (2) Does spont breakup occur?
     def compute_probability(self, prob):
         self.breakup_rate(self.breakup_rate_temp)
         prob[:] = self.breakup_rate_temp

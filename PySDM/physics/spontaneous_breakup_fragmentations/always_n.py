@@ -2,6 +2,7 @@ import numpy as np
 
 
 class SpontaneousAlwaysN:
+    """Breakup into `n` droplets"""
 
     def __init__(self, n):
         self.core = None

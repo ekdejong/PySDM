@@ -1,4 +1,6 @@
 '''
+Linear fragmentation function in volume.
+
 For a fragmentation function of the form:
     Q(D0, D) dD = A * (D0)**3 * exp(-B * D) dD
 where D0 is the parent droplet size, Q(D) dD is the number of drops of size D

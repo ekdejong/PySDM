@@ -1,10 +1,7 @@
 from PySDM.physics import constants as const
 
-''' 
-Exponential breakup rate by particle diameter: a * r**b
-'''
 class Expon:
-
+    '''Exponential breakup rate by particle diameter: a * r**b'''
     def __init__(self, a, b):
         self.a = a
         self.b = b

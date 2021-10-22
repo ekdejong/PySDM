@@ -1,8 +1,5 @@
-'''
-Constant rate of breakup for particles of any size
-'''
 class Constant:
-
+    '''Constant rate of breakup for particles of any size'''
     def __init__(self, a):
         self.a = a
         self.core = None
