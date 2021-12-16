@@ -159,6 +159,7 @@ class AlgorithmicMethods:
             j, k = pair_indices(i, idx, is_first_in_pair)
                 
             if dyn[i] < 0: # coalescence
+                coalescence_rate[cid] += gamma[i] * n[k]
                 new_n = n[j] - gamma[i] * n[k]
                 if new_n > 0:
                     n[j] = new_n
@@ -172,30 +173,51 @@ class AlgorithmicMethods:
                         attributes[a, k] = attributes[a, j]
                 if n[k] == 0 or n[j] == 0:
                     healthy[0] = 0
-
-                coalescence_rate[cid] += gamma[i] * n[k]
                     
             else: # breakup
-                new_n = n[j] - gamma[i] * n[k]
-                # perform rounding to keep n[k] as integer
-                n_fragment[i] = int(n[k] * n_fragment[i]) / n[k]
+                breakup_rate[cid] += gamma[i] * n[k]
+
+                tmp1 = 0
+                for m in range(gamma[i]):
+                    tmp1 += gamma[i]**m
+                tmp2 = n_fragment[i]**gamma[i]
+                
+                new_n = n[j] - tmp1*n[k]
+                
                 if new_n > 0:
                     n[j] = new_n
-                    n[k] = int(n[k] * n_fragment[i])
+                    n[k] = n[k] * tmp2
                     for a in range(0, len(attributes)):
-                        attributes[a, k] += gamma[i] * attributes[a, j]
-                        attributes[a, k] /= n_fragment[i]
+                        attributes[a, k] += tmp1 * attributes[a, j]
+                        attributes[a, k] /= tmp2
 
                 else:  # new_n == 0
-                    n[j] = (n_fragment[i] * n[k]) // 2
-                    n[k] = n_fragment[i] * n[k] - n[j]
+                    # find nearest true gamma instead
+                    tmp1 = 0
+                    for m in range(gamma[i]):
+                        tmp1 += gamma[i]**m
+                        if (n[j] - tmp1*n[k]) < 0:
+                            break
+                    tmp2 = n_fragment[i]**m
+
+                    n[j] = (tmp2 * n[k]) // 2
+                    n[k] = tmp2 * n[k] - n[j]
                     for a in range(0, len(attributes)):
-                        attributes[a, j] = (gamma[i] * attributes[a, j] + attributes[a, k])/n_fragment[i]
-                        attributes[a, k] = attributes[a, j]
+                        attributes[a, k] += tmp1 * attributes[a, j]
+                        attributes[a, k] /= tmp2
+                        attributes[a, j] = attributes[a, k]
+
+                # TODO: perform rounding to keep n[k] as integer
+                factor_j = n[j]/int(n[j])
+                factor_k = n[k]/int(n[k])
+                n[j] = int(n[j])
+                n[k] = int(n[k])
+                for a in range(0,len(attributes)):
+                    attributes[a,k] *= factor_k
+                    attributes[a,j] *= factor_j 
+
                 if n[k] == 0 or n[j] == 0:
                     healthy[0] = 0
-
-                breakup_rate[cid] += gamma[i] * n[k]
 
     @staticmethod
     def collision(n, idx, length, attributes, gamma, rand, dyn, Ec, Eb, n_fragment, healthy, cell_id,
