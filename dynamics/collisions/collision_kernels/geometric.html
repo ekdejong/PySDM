@@ -35,15 +35,17 @@ from PySDM.physics import constants as const
 
 
 class Geometric(Gravitational):
-    def __init__(self, collection_efficiency=1, x=&#34;volume&#34;):
+    def __init__(self, collection_efficiency=1.0, x=&#34;volume&#34;):
         super().__init__()
         self.collection_efficiency = collection_efficiency
         self.x = x
 
     def __call__(self, output, is_first_in_pair):
-        output.sum(self.particulator.attributes[&#34;radius&#34;], is_first_in_pair)
+        output[:] = self.collection_efficiency
+        self.pair_tmp.sum(self.particulator.attributes[&#34;radius&#34;], is_first_in_pair)
+        output *= self.pair_tmp
         output **= 2
-        output *= const.PI * self.collection_efficiency
+        output *= const.PI
         self.pair_tmp.distance(
             self.particulator.attributes[&#34;terminal velocity&#34;], is_first_in_pair
         )
@@ -61,7 +63,7 @@ class Geometric(Gravitational):
 <dl>
 <dt id="PySDM.dynamics.collisions.collision_kernels.geometric.Geometric"><code class="flex name class">
 <span>class <span class="ident">Geometric</span></span>
-<span>(</span><span>collection_efficiency=1, x='volume')</span>
+<span>(</span><span>collection_efficiency=1.0, x='volume')</span>
 </code></dt>
 <dd>
 <div class="desc"></div>
@@ -70,15 +72,17 @@ class Geometric(Gravitational):
 <span>Expand source code</span>
 </summary>
 <pre><code class="python">class Geometric(Gravitational):
-    def __init__(self, collection_efficiency=1, x=&#34;volume&#34;):
+    def __init__(self, collection_efficiency=1.0, x=&#34;volume&#34;):
         super().__init__()
         self.collection_efficiency = collection_efficiency
         self.x = x
 
     def __call__(self, output, is_first_in_pair):
-        output.sum(self.particulator.attributes[&#34;radius&#34;], is_first_in_pair)
+        output[:] = self.collection_efficiency
+        self.pair_tmp.sum(self.particulator.attributes[&#34;radius&#34;], is_first_in_pair)
+        output *= self.pair_tmp
         output **= 2
-        output *= const.PI * self.collection_efficiency
+        output *= const.PI
         self.pair_tmp.distance(
             self.particulator.attributes[&#34;terminal velocity&#34;], is_first_in_pair
         )
