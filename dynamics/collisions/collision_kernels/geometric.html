@@ -41,14 +41,15 @@ class Geometric(Gravitational):
         self.x = x
 
     def __call__(self, output, is_first_in_pair):
-        output[:] = self.collection_efficiency
-        self.pair_tmp.sum(self.particulator.attributes[&#34;radius&#34;], is_first_in_pair)
-        output *= self.pair_tmp
+        output.sum(self.particulator.attributes[&#34;radius&#34;], is_first_in_pair)
         output **= 2
-        output *= const.PI
+        output *= const.PI * self.collection_efficiency
         self.pair_tmp.distance(
             self.particulator.attributes[&#34;terminal velocity&#34;], is_first_in_pair
         )
+        print(self.particulator.attributes[&#34;terminal velocity&#34;].data)
+        print(output.data)
+        print(self.pair_tmp.data)
         output *= self.pair_tmp</code></pre>
 </details>
 </section>
@@ -78,14 +79,15 @@ class Geometric(Gravitational):
         self.x = x
 
     def __call__(self, output, is_first_in_pair):
-        output[:] = self.collection_efficiency
-        self.pair_tmp.sum(self.particulator.attributes[&#34;radius&#34;], is_first_in_pair)
-        output *= self.pair_tmp
+        output.sum(self.particulator.attributes[&#34;radius&#34;], is_first_in_pair)
         output **= 2
-        output *= const.PI
+        output *= const.PI * self.collection_efficiency
         self.pair_tmp.distance(
             self.particulator.attributes[&#34;terminal velocity&#34;], is_first_in_pair
         )
+        print(self.particulator.attributes[&#34;terminal velocity&#34;].data)
+        print(output.data)
+        print(self.pair_tmp.data)
         output *= self.pair_tmp</code></pre>
 </details>
 <h3>Ancestors</h3>
