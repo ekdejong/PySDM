@@ -6,3 +6,4 @@ from .exponential import ExponFrag
 from .feingold1988 import Feingold1988Frag
 from .gaussian import Gaussian
 from .slams import SLAMS
+from .sometimes_n import SometimesN

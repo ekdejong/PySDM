@@ -508,6 +508,24 @@ class CollisionsMethods(BackendMethods):
 
     @staticmethod
     @numba.njit(**{**conf.JIT_FLAGS})
+    def __sometimes_n_body(*, n_fragment, nf, prob_n, else_n, rand):
+        for i in numba.prange(len(n_fragment)):
+            if rand[i] > prob_n:
+                n_fragment[i] = nf
+            else:
+                n_fragment[i] = else_n
+
+    def sometimes_n(self, *, n_fragment, nf, prob_n, else_n, rand):
+        self.__sometimes_n_body(
+            n_fragment=n_fragment,
+            nf=nf,
+            prob_n=prob_n,
+            else_n=else_n,
+            rand=rand,
+        )
+
+    @staticmethod
+    @numba.njit(**{**conf.JIT_FLAGS})
     def __exp_fragmentation_body(*, scale, frag_size, rand):
         """
         Exponential PDF
