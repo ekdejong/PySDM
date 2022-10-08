@@ -728,25 +728,33 @@ class CollisionsMethods(BackendMethods):
     @staticmethod
     # pylint: disable=too-many-arguments
     @numba.njit(**{**conf.JIT_FLAGS})
-    def __gauss_fragmentation_body(*, mu, sigma, frag_size, rand):
+    def __gauss_fragmentation_body(*, mu, sigma, frag_size, rand, tol=1e-5):
         """
         Gaussian PDF
         CDF = 1/2(1 + erf(x/sqrt(2)));
-        approximate as erf(x) ~ tanh(ax) with a = sqrt(pi)log(2) as in Vedder 1987
+        approximate as CDF ~ e^(2kz)/(1+e^(2kz)) with k = sqrt(2 / pi) as in Tocher 1963
         """
         for i in numba.prange(len(frag_size)):  # pylint: disable=not-an-iterable
-            frag_size[i] = mu - sigma / sqrt_two / sqrt_pi / np.log(2) * np.log(
-                (1 / 2 + rand[i]) / (3 / 2 - rand[i])
+            frag_size[i] = mu - sigma / 2 / (sqrt_two / sqrt_pi) * np.log(
+                rand[i] / max(1 - rand[i], tol)
             )
 
     def gauss_fragmentation(
-        self, *, n_fragment, mu, sigma, frag_size, v_max, x_plus_y, rand, vmin, nfmax
+        self,
+        *,
+        n_fragment,
+        mu,
+        sigma,
+        frag_size,
+        v_max,
+        x_plus_y,
+        rand,
+        vmin,
+        nfmax,
+        tol=1e-5,
     ):
         self.__gauss_fragmentation_body(
-            mu=mu,
-            sigma=sigma,
-            frag_size=frag_size.data,
-            rand=rand.data,
+            mu=mu, sigma=sigma, frag_size=frag_size.data, rand=rand.data, tol=tol
         )
         self.__fragmentation_limiters(
             n_fragment=n_fragment.data,
