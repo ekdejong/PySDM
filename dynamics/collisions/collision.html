@@ -61,12 +61,15 @@ from PySDM.dynamics.impl.random_generator_optimizer_nopair import (
 )
 from PySDM.physics import si
 
-DEFAULTS = namedtuple(&#34;_&#34;, (&#34;dt_coal_range&#34;,))(
-    dt_coal_range=(0.1 * si.second, 100.0 * si.second)
+DEFAULTS = namedtuple(&#34;_&#34;, (&#34;dt_coal_range&#34;, &#34;min_volume&#34;, &#34;adaptive&#34;, &#34;substeps&#34;))(
+    dt_coal_range=(0.1 * si.second, 100.0 * si.second),
+    min_volume=0.0,
+    adaptive=True,
+    substeps=1,
 )
 
 
-class Collision:
+class Collision:  # pylint: disable=too-many-instance-attributes
     def __init__(
         self,
         *,
@@ -76,10 +79,13 @@ class Collision:
         fragmentation_function,
         croupier=None,
         optimized_random=False,
-        substeps: int = 1,
-        adaptive: bool = True,
+        substeps: int = DEFAULTS.substeps,
+        adaptive: bool = DEFAULTS.adaptive,
         dt_coal_range=DEFAULTS.dt_coal_range,
         enable_breakup: bool = True,
+        min_volume=DEFAULTS.min_volume,
+        warn_overflows: bool = True,
+        handle_all_breakups: bool = False,
     ):
         assert substeps == 1 or adaptive is False
 
@@ -87,6 +93,9 @@ class Collision:
 
         self.enable = True
         self.enable_breakup = enable_breakup
+        self.warn_overflows = warn_overflows
+        self.handle_all_breakups = handle_all_breakups
+        self.min_volume = min_volume
 
         self.collision_kernel = collision_kernel
         self.compute_coalescence_efficiency = coalescence_efficiency
@@ -241,6 +250,9 @@ class Collision:
             breakup_rate=self.breakup_rate,
             breakup_rate_deficit=self.breakup_rate_deficit,
             is_first_in_pair=self.is_first_in_pair,
+            min_volume=self.min_volume,
+            warn_overflows=self.warn_overflows,
+            handle_all_breakups=self.handle_all_breakups,
         )
 
         if self.adaptive:
@@ -264,7 +276,6 @@ class Collision:
         self.collision_kernel(self.kernel_temp, is_first_in_pair)
         prob.max(self.particulator.attributes[&#34;n&#34;], is_first_in_pair)
         prob *= self.kernel_temp
-
         self.particulator.normalize(prob, self.norm_factor_temp)
 
     def compute_n_fragment(self, n_fragment, u01, is_first_in_pair):
@@ -311,8 +322,8 @@ class Coalescence(Collision):
         coalescence_efficiency=ConstEc(Ec=1),
         croupier=None,
         optimized_random=False,
-        substeps: int = 1,
-        adaptive: bool = True,
+        substeps: int = DEFAULTS.substeps,
+        adaptive: bool = DEFAULTS.adaptive,
         dt_coal_range=DEFAULTS.dt_coal_range,
     ):
         breakup_efficiency = ConstEb(Eb=0)
@@ -339,9 +350,10 @@ class Breakup(Collision):
         fragmentation_function,
         croupier=None,
         optimized_random=False,
-        substeps: int = 1,
-        adaptive: bool = True,
+        substeps: int = DEFAULTS.substeps,
+        adaptive: bool = DEFAULTS.adaptive,
         dt_coal_range=DEFAULTS.dt_coal_range,
+        min_volume=DEFAULTS.min_volume,
     ):
         coalescence_efficiency = ConstEc(Ec=0.0)
         breakup_efficiency = ConstEb(Eb=1.0)
@@ -355,6 +367,7 @@ class Breakup(Collision):
             substeps=substeps,
             adaptive=adaptive,
             dt_coal_range=dt_coal_range,
+            min_volume=min_volume,
         )</code></pre>
 </details>
 </section>
@@ -369,7 +382,7 @@ class Breakup(Collision):
 <dl>
 <dt id="PySDM.dynamics.collisions.collision.Breakup"><code class="flex name class">
 <span>class <span class="ident">Breakup</span></span>
-<span>(</span><span>*, collision_kernel, fragmentation_function, croupier=None, optimized_random=False, substeps: int = 1, adaptive: bool = True, dt_coal_range=(0.1, 100.0))</span>
+<span>(</span><span>*, collision_kernel, fragmentation_function, croupier=None, optimized_random=False, substeps: int = 1, adaptive: bool = True, dt_coal_range=(0.1, 100.0), min_volume=0.0)</span>
 </code></dt>
 <dd>
 <div class="desc"></div>
@@ -385,9 +398,10 @@ class Breakup(Collision):
         fragmentation_function,
         croupier=None,
         optimized_random=False,
-        substeps: int = 1,
-        adaptive: bool = True,
+        substeps: int = DEFAULTS.substeps,
+        adaptive: bool = DEFAULTS.adaptive,
         dt_coal_range=DEFAULTS.dt_coal_range,
+        min_volume=DEFAULTS.min_volume,
     ):
         coalescence_efficiency = ConstEc(Ec=0.0)
         breakup_efficiency = ConstEb(Eb=1.0)
@@ -401,6 +415,7 @@ class Breakup(Collision):
             substeps=substeps,
             adaptive=adaptive,
             dt_coal_range=dt_coal_range,
+            min_volume=min_volume,
         )</code></pre>
 </details>
 <h3>Ancestors</h3>
@@ -435,8 +450,8 @@ class Breakup(Collision):
         coalescence_efficiency=ConstEc(Ec=1),
         croupier=None,
         optimized_random=False,
-        substeps: int = 1,
-        adaptive: bool = True,
+        substeps: int = DEFAULTS.substeps,
+        adaptive: bool = DEFAULTS.adaptive,
         dt_coal_range=DEFAULTS.dt_coal_range,
     ):
         breakup_efficiency = ConstEb(Eb=0)
@@ -470,7 +485,7 @@ class Breakup(Collision):
 </dd>
 <dt id="PySDM.dynamics.collisions.collision.Collision"><code class="flex name class">
 <span>class <span class="ident">Collision</span></span>
-<span>(</span><span>*, collision_kernel, coalescence_efficiency, breakup_efficiency, fragmentation_function, croupier=None, optimized_random=False, substeps: int = 1, adaptive: bool = True, dt_coal_range=(0.1, 100.0), enable_breakup: bool = True)</span>
+<span>(</span><span>*, collision_kernel, coalescence_efficiency, breakup_efficiency, fragmentation_function, croupier=None, optimized_random=False, substeps: int = 1, adaptive: bool = True, dt_coal_range=(0.1, 100.0), enable_breakup: bool = True, min_volume=0.0, warn_overflows: bool = True, handle_all_breakups: bool = False)</span>
 </code></dt>
 <dd>
 <div class="desc"></div>
@@ -478,7 +493,7 @@ class Breakup(Collision):
 <summary>
 <span>Expand source code</span>
 </summary>
-<pre><code class="python">class Collision:
+<pre><code class="python">class Collision:  # pylint: disable=too-many-instance-attributes
     def __init__(
         self,
         *,
@@ -488,10 +503,13 @@ class Breakup(Collision):
         fragmentation_function,
         croupier=None,
         optimized_random=False,
-        substeps: int = 1,
-        adaptive: bool = True,
+        substeps: int = DEFAULTS.substeps,
+        adaptive: bool = DEFAULTS.adaptive,
         dt_coal_range=DEFAULTS.dt_coal_range,
         enable_breakup: bool = True,
+        min_volume=DEFAULTS.min_volume,
+        warn_overflows: bool = True,
+        handle_all_breakups: bool = False,
     ):
         assert substeps == 1 or adaptive is False
 
@@ -499,6 +517,9 @@ class Breakup(Collision):
 
         self.enable = True
         self.enable_breakup = enable_breakup
+        self.warn_overflows = warn_overflows
+        self.handle_all_breakups = handle_all_breakups
+        self.min_volume = min_volume
 
         self.collision_kernel = collision_kernel
         self.compute_coalescence_efficiency = coalescence_efficiency
@@ -653,6 +674,9 @@ class Breakup(Collision):
             breakup_rate=self.breakup_rate,
             breakup_rate_deficit=self.breakup_rate_deficit,
             is_first_in_pair=self.is_first_in_pair,
+            min_volume=self.min_volume,
+            warn_overflows=self.warn_overflows,
+            handle_all_breakups=self.handle_all_breakups,
         )
 
         if self.adaptive:
@@ -676,7 +700,6 @@ class Breakup(Collision):
         self.collision_kernel(self.kernel_temp, is_first_in_pair)
         prob.max(self.particulator.attributes[&#34;n&#34;], is_first_in_pair)
         prob *= self.kernel_temp
-
         self.particulator.normalize(prob, self.norm_factor_temp)
 
     def compute_n_fragment(self, n_fragment, u01, is_first_in_pair):
@@ -792,7 +815,6 @@ for droplets without a pair (i.e. odd number of particles within a grid cell)</p
     self.collision_kernel(self.kernel_temp, is_first_in_pair)
     prob.max(self.particulator.attributes[&#34;n&#34;], is_first_in_pair)
     prob *= self.kernel_temp
-
     self.particulator.normalize(prob, self.norm_factor_temp)</code></pre>
 </details>
 </dd>
@@ -915,6 +937,9 @@ for droplets without a pair (i.e. odd number of particles within a grid cell)</p
         breakup_rate=self.breakup_rate,
         breakup_rate_deficit=self.breakup_rate_deficit,
         is_first_in_pair=self.is_first_in_pair,
+        min_volume=self.min_volume,
+        warn_overflows=self.warn_overflows,
+        handle_all_breakups=self.handle_all_breakups,
     )
 
     if self.adaptive:

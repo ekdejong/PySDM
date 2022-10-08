@@ -55,21 +55,21 @@ class CollisionRatePerGridbox(RateProduct):
 class CoalescenceRatePerGridbox(RateProduct):
     def __init__(self, name=None, unit=&#34;s^-1&#34;):
         super().__init__(
-            name=name, unit=unit, counter=&#34;coalescence_rate&#34;, dynamic=&#34;Coalescence&#34;
+            name=name, unit=unit, counter=&#34;coalescence_rate&#34;, dynamic=&#34;Collision&#34;
         )
 
 
 class BreakupRatePerGridbox(RateProduct):
     def __init__(self, name=None, unit=&#34;s^-1&#34;):
         super().__init__(
-            name=name, unit=unit, counter=&#34;breakup_rate&#34;, dynamic=&#34;Breakup&#34;
+            name=name, unit=unit, counter=&#34;breakup_rate&#34;, dynamic=&#34;Collision&#34;
         )
 
 
 class BreakupRateDeficitPerGridbox(RateProduct):
     def __init__(self, name=None, unit=&#34;s^-1&#34;):
         super().__init__(
-            name=name, unit=unit, counter=&#34;breakup_rate_deficit&#34;, dynamic=&#34;Breakup&#34;
+            name=name, unit=unit, counter=&#34;breakup_rate_deficit&#34;, dynamic=&#34;Collision&#34;
         )</code></pre>
 </details>
 </section>
@@ -95,7 +95,7 @@ class BreakupRateDeficitPerGridbox(RateProduct):
 <pre><code class="python">class BreakupRateDeficitPerGridbox(RateProduct):
     def __init__(self, name=None, unit=&#34;s^-1&#34;):
         super().__init__(
-            name=name, unit=unit, counter=&#34;breakup_rate_deficit&#34;, dynamic=&#34;Breakup&#34;
+            name=name, unit=unit, counter=&#34;breakup_rate_deficit&#34;, dynamic=&#34;Collision&#34;
         )</code></pre>
 </details>
 <h3>Ancestors</h3>
@@ -117,7 +117,7 @@ class BreakupRateDeficitPerGridbox(RateProduct):
 <pre><code class="python">class BreakupRatePerGridbox(RateProduct):
     def __init__(self, name=None, unit=&#34;s^-1&#34;):
         super().__init__(
-            name=name, unit=unit, counter=&#34;breakup_rate&#34;, dynamic=&#34;Breakup&#34;
+            name=name, unit=unit, counter=&#34;breakup_rate&#34;, dynamic=&#34;Collision&#34;
         )</code></pre>
 </details>
 <h3>Ancestors</h3>
@@ -139,7 +139,7 @@ class BreakupRateDeficitPerGridbox(RateProduct):
 <pre><code class="python">class CoalescenceRatePerGridbox(RateProduct):
     def __init__(self, name=None, unit=&#34;s^-1&#34;):
         super().__init__(
-            name=name, unit=unit, counter=&#34;coalescence_rate&#34;, dynamic=&#34;Coalescence&#34;
+            name=name, unit=unit, counter=&#34;coalescence_rate&#34;, dynamic=&#34;Collision&#34;
         )</code></pre>
 </details>
 <h3>Ancestors</h3>
