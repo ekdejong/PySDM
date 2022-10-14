@@ -76,6 +76,12 @@ class Builder:
         assert key not in self.particulator.dynamics
         self.particulator.dynamics[key] = dynamic
 
+    def remove_dynamic(self, dynamic):
+        assert self.particulator.environment is not None
+        key = inspect.getmro(type(dynamic))[-2].__name__
+        assert key in self.particulator.dynamics
+        self.particulator.dynamics.pop(key)
+
     def register_product(self, product, buffer):
         if product.name in self.particulator.products:
             raise Exception(f&#39;product name &#34;{product.name}&#34; already registered&#39;)
@@ -180,6 +186,12 @@ class Builder:
         key = inspect.getmro(type(dynamic))[-2].__name__
         assert key not in self.particulator.dynamics
         self.particulator.dynamics[key] = dynamic
+
+    def remove_dynamic(self, dynamic):
+        assert self.particulator.environment is not None
+        key = inspect.getmro(type(dynamic))[-2].__name__
+        assert key in self.particulator.dynamics
+        self.particulator.dynamics.pop(key)
 
     def register_product(self, product, buffer):
         if product.name in self.particulator.products:
@@ -335,6 +347,22 @@ class Builder:
     self.particulator.products[product.name] = product</code></pre>
 </details>
 </dd>
+<dt id="PySDM.builder.Builder.remove_dynamic"><code class="name flex">
+<span>def <span class="ident">remove_dynamic</span></span>(<span>self, dynamic)</span>
+</code></dt>
+<dd>
+<div class="desc"></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def remove_dynamic(self, dynamic):
+    assert self.particulator.environment is not None
+    key = inspect.getmro(type(dynamic))[-2].__name__
+    assert key in self.particulator.dynamics
+    self.particulator.dynamics.pop(key)</code></pre>
+</details>
+</dd>
 <dt id="PySDM.builder.Builder.request_attribute"><code class="name flex">
 <span>def <span class="ident">request_attribute</span></span>(<span>self, attribute, variant=None)</span>
 </code></dt>
@@ -394,6 +422,7 @@ class Builder:
 <li><code><a title="PySDM.builder.Builder.build" href="#PySDM.builder.Builder.build">build</a></code></li>
 <li><code><a title="PySDM.builder.Builder.get_attribute" href="#PySDM.builder.Builder.get_attribute">get_attribute</a></code></li>
 <li><code><a title="PySDM.builder.Builder.register_product" href="#PySDM.builder.Builder.register_product">register_product</a></code></li>
+<li><code><a title="PySDM.builder.Builder.remove_dynamic" href="#PySDM.builder.Builder.remove_dynamic">remove_dynamic</a></code></li>
 <li><code><a title="PySDM.builder.Builder.request_attribute" href="#PySDM.builder.Builder.request_attribute">request_attribute</a></code></li>
 <li><code><a title="PySDM.builder.Builder.set_environment" href="#PySDM.builder.Builder.set_environment">set_environment</a></code></li>
 </ul>
