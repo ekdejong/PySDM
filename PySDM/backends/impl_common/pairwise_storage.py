@@ -21,10 +21,16 @@ def make_PairwiseStorage(backend):
         def max(self, other, is_first_in_pair):
             backend.max_pair(self, other, is_first_in_pair, other.idx)
 
+        def min(self, other, is_first_in_pair):
+            backend.min_pair(self, other, is_first_in_pair, other.idx)
+
         def sort(self, other, is_first_in_pair):
             backend.sort_pair(self, other, is_first_in_pair, other.idx)
 
         def sum(self, other, is_first_in_pair):
+            """
+            Sums values from `other` for each pair (e.g., drop radius for coalescence kernels).
+            """
             backend.sum_pair(self, other, is_first_in_pair, other.idx)
 
         def multiply(self, other, is_first_in_pair):

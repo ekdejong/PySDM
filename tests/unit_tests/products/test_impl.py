@@ -7,14 +7,17 @@ from typing import Tuple
 import numpy as np
 import pytest
 
-from PySDM import products
+from PySDM import Builder, products
 from PySDM.backends import CPU
+from PySDM.environments import Box
 from PySDM.products import (
     AqueousMassSpectrum,
     AqueousMoleFraction,
     DynamicWallTime,
     FlowVelocityComponent,
     FreezableSpecificConcentration,
+    FrozenParticleConcentration,
+    FrozenParticleSpecificConcentration,
     GaseousMoleFraction,
     ParticleSizeSpectrumPerMass,
     ParticleSizeSpectrumPerVolume,
@@ -37,6 +40,11 @@ _ARGUMENTS = {
     ParticleVolumeVersusRadiusLogarithmSpectrum: {"radius_bins_edges": (0, np.inf)},
     RadiusBinnedNumberAveragedTerminalVelocity: {"radius_bin_edges": (0, np.inf)},
     FlowVelocityComponent: {"component": 0},
+    FrozenParticleConcentration: {"count_unactivated": True, "count_activated": True},
+    FrozenParticleSpecificConcentration: {
+        "count_unactivated": True,
+        "count_activated": True,
+    },
 }
 
 
@@ -79,6 +87,8 @@ class TestProducts:
         # arrange
         n_steps = 10
         dt = 44
+        dv = 123
+        rhod = 1.11
         count = 666
         size = 1
 
@@ -89,7 +99,11 @@ class TestProducts:
         backend = CPU()
         sut = SUT()
         sut.buffer = np.empty(size)
-        sut.particulator = namedtuple("_", ("dt",))(dt=dt)
+        sut.particulator = namedtuple("_", ("dt", "mesh", "environment"))(
+            dt=dt,
+            mesh=namedtuple("Mesh", ("dv",))(dv=dv),
+            environment={"rhod": backend.Storage.from_ndarray(np.asarray([rhod]))},
+        )
 
         def set_and_notify():
             sut.counter = backend.Storage.from_ndarray(np.full(size, count))
@@ -103,8 +117,8 @@ class TestProducts:
         value2 = sut.get()
 
         # assert
-        np.testing.assert_allclose(value1, count / n_steps / dt)
-        np.testing.assert_allclose(value2, count / n_steps / dt)
+        np.testing.assert_allclose(value1, count / n_steps / dt / dv / rhod)
+        np.testing.assert_allclose(value2, count / n_steps / dt / dv / rhod)
 
     @staticmethod
     @pytest.mark.parametrize(
@@ -119,3 +133,14 @@ class TestProducts:
 
         # assert
         assert actual_output == expected_output
+
+    @staticmethod
+    def test_register_can_be_called_twice_on_r_eff():
+        # arrange
+        sut = products.EffectiveRadius()
+        builder = Builder(backend=CPU(), n_sd=0)
+        builder.set_environment(Box(dt=0, dv=0))
+        sut.register(builder)
+
+        # act
+        sut.register(builder)

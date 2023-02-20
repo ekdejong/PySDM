@@ -25,6 +25,13 @@ def row_modulo(output, divisor):
 
 
 @numba.njit(**conf.JIT_FLAGS)
+def divide_if_not_zero(output, divisor):
+    for i in numba.prange(output.shape[0]):  # pylint: disable=not-an-iterable
+        if divisor[i] != 0.0:
+            output[i] /= divisor[i]
+
+
+@numba.njit(**conf.JIT_FLAGS)
 def floor(output):
     output[:] = np.floor(output)
 
@@ -67,4 +74,5 @@ def subtract(output, subtrahend):
 
 # @numba.njit(void(f8[:]), **conf.JIT_FLAGS)
 def urand(output):
+    # TODO #986: seed
     output.data[:] = np.random.uniform(0, 1, output.shape)

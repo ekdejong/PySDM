@@ -12,7 +12,7 @@ from PySDM.physics import constants as const
 default_cdf_range = (0.00001, 0.99999)
 
 
-class SpectralSampling:
+class SpectralSampling:  # pylint: disable=too-few-public-methods
     def __init__(
         self,
         spectrum,
@@ -47,20 +47,20 @@ class SpectralSampling:
 
         diff = abs(1 - np.sum(y_float) / spectrum.norm_factor)
         if diff > self.error_threshold:
-            raise Exception(
+            raise ValueError(
                 f"{100*diff}% error in total real-droplet number due to sampling"
             )
 
         return x, y_float
 
 
-class Linear(SpectralSampling):
+class Linear(SpectralSampling):  # pylint: disable=too-few-public-methods
     def sample(self, n_sd):
         grid = np.linspace(*self.size_range, num=2 * n_sd + 1)
         return self._sample(grid, self.spectrum)
 
 
-class Logarithmic(SpectralSampling):
+class Logarithmic(SpectralSampling):  # pylint: disable=too-few-public-methods
     def __init__(
         self,
         spectrum,
@@ -76,7 +76,7 @@ class Logarithmic(SpectralSampling):
         return self._sample(grid, self.spectrum)
 
 
-class ConstantMultiplicity(SpectralSampling):
+class ConstantMultiplicity(SpectralSampling):  # pylint: disable=too-few-public-methods
     def __init__(self, spectrum, size_range=None):
         super().__init__(spectrum, size_range)
 
@@ -96,7 +96,7 @@ class ConstantMultiplicity(SpectralSampling):
         return self._sample(percentiles, self.spectrum)
 
 
-class UniformRandom(SpectralSampling):
+class UniformRandom(SpectralSampling):  # pylint: disable=too-few-public-methods
     def __init__(self, spectrum, size_range=None, seed=const.default_random_seed):
         super().__init__(spectrum, size_range)
         self.rng = np.random.default_rng(seed)

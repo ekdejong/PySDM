@@ -13,7 +13,7 @@ from PySDM.backends.impl_thrust_rtc.conf import NICE_THRUST_FLAGS, trtc
 from PySDM.backends.impl_thrust_rtc.nice_thrust import nice_thrust
 
 
-def make_storage_class(BACKEND):
+def make_storage_class(BACKEND):  # pylint: disable=too-many-statements
     class Impl:
         @staticmethod
         def thrust(obj):
@@ -29,15 +29,30 @@ def make_storage_class(BACKEND):
                 raise ValueError(f"Cannot upload {obj} to device.")
             return result
 
+        __add_elementwise_body = trtc.For(
+            ("output", "addend"),
+            "i",
+            """
+                output[i] += addend[i];
+            """,
+        )
+
+        __add_body = trtc.For(
+            ["output", "addend"],
+            "i",
+            """
+                output[i] += addend;
+            """,
+        )
+
         @staticmethod
         @nice_thrust(**NICE_THRUST_FLAGS)
         def add(output, addend):
-            trtc.Transform_Binary(
-                Impl.thrust(addend),
-                Impl.thrust(output),
-                Impl.thrust(output),
-                trtc.Plus(),
-            )
+            if hasattr(addend, "data"):
+                loop = Impl.__add_elementwise_body
+            else:
+                loop = Impl.__add_body
+            loop.launch_n(output.shape[0], Impl.thrust((output, addend)))
 
         @staticmethod
         @nice_thrust(**NICE_THRUST_FLAGS)
@@ -131,29 +146,29 @@ def make_storage_class(BACKEND):
             loop.launch_n(output.shape[0], Impl.thrust((output, multiplier)))
 
         __truediv_elementwise_body = trtc.For(
-            ("output", "multiplier"),
+            ("output", "divisor"),
             "i",
             """
-                output[i] /= multiplier[i];
+                output[i] /= divisor[i];
             """,
         )
 
         __truediv_body = trtc.For(
-            ["output", "multiplier"],
+            ["output", "divisor"],
             "i",
             """
-                output[i] /= multiplier;
+                output[i] /= divisor;
             """,
         )
 
         @staticmethod
         @nice_thrust(**NICE_THRUST_FLAGS)
-        def truediv(output, multiplier):
-            if hasattr(multiplier, "data"):
+        def truediv(output, divisor):
+            if hasattr(divisor, "data"):
                 loop = Impl.__truediv_elementwise_body
             else:
                 loop = Impl.__truediv_body
-            loop.launch_n(output.shape[0], Impl.thrust((output, multiplier)))
+            loop.launch_n(output.shape[0], Impl.thrust((output, divisor)))
 
         __multiply_out_of_place_elementwise_body = trtc.For(
             ("output", "multiplicand", "multiplier"),
@@ -248,6 +263,23 @@ def make_storage_class(BACKEND):
         def subtract(output, subtrahend):
             Impl.__subtract_body.launch_n(
                 output.shape[0], Impl.thrust((output, subtrahend))
+            )
+
+        __divide_if_not_zero_body = trtc.For(
+            param_names=("output", "divisor"),
+            name_iter="i",
+            body="""
+            if (divisor[i] != 0.0) {
+                output[i] /= divisor[i];
+            }
+            """,
+        )
+
+        @staticmethod
+        @nice_thrust(**NICE_THRUST_FLAGS)
+        def divide_if_not_zero(output, divisor):
+            Impl.__divide_if_not_zero_body.launch_n(
+                n=(output.shape[0]), args=(Impl.thrust((output, divisor)))
             )
 
     class Storage(StorageBase):
@@ -460,5 +492,9 @@ def make_storage_class(BACKEND):
                 trtc.device_vector_from_numpy(data.astype(self.dtype).ravel()),
                 self.data,
             )
+
+        def divide_if_not_zero(self, divisor):
+            Impl.divide_if_not_zero(self, divisor)
+            return self
 
     return Storage

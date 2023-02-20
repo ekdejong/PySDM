@@ -47,10 +47,10 @@ def gh_issues():
         "GITHUB_ACTIONS" in os.environ and sys.version_info.minor >= 8
     ):
         try:
-            api = GhApi(owner="atmos-cloud-sim-uj", repo="PySDM")
+            api = GhApi(owner="open-atmos", repo="PySDM")
             pages = paged(
                 api.issues.list_for_repo,
-                owner="atmos-cloud-sim-uj",
+                owner="open-atmos",
                 repo="PySDM",
                 state="all",
                 per_page=100,
@@ -74,11 +74,11 @@ def test_todos_annotated(file, gh_issues):
     for line in grep(file, r".*TODO.*"):
         match = re.search(r"TODO #(\d+)", line)
         if match is None:
-            raise Exception(f"TODO not annotated with issue id ({line})")
+            raise AssertionError(f"TODO not annotated with issue id ({line})")
         giving_up_with_hope_other_builds_did_it = len(gh_issues) == 0
         if not giving_up_with_hope_other_builds_did_it:
             number = int(match.group(1))
             if number not in gh_issues.keys():
-                raise Exception(f"TODO annotated with non-existent id ({line})")
+                raise AssertionError(f"TODO annotated with non-existent id ({line})")
             if gh_issues[number] != "open":
-                raise Exception(f"TODO remains for a non-open issue ({line})")
+                raise AssertionError(f"TODO remains for a non-open issue ({line})")

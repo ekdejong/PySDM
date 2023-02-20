@@ -13,7 +13,6 @@ from PySDM.backends.impl_numba import storage_impl as impl
 
 
 class Storage(StorageBase):
-
     FLOAT = np.float64
     INT = np.int64
     BOOL = np.bool_
@@ -164,6 +163,10 @@ class Storage(StorageBase):
 
     def ratio(self, dividend, divisor):
         impl.divide_out_of_place(self.data, dividend.data, divisor.data)
+        return self
+
+    def divide_if_not_zero(self, divisor):
+        impl.divide_if_not_zero(self.data, divisor.data)
         return self
 
     def sum(self, arg_a, arg_b):

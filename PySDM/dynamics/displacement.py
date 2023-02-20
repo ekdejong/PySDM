@@ -3,7 +3,7 @@ particle displacement due to advection by the flow & sedimentation
 
 adaptive time-stepping controlled by comparing implicit-Euler (I)
 and explicit-Euler (E) maximal displacements with:
-rtol < |(I - E) / E|
+rtol > |(I - E) / E|
 (see eqs 13-16 in [Arabas et al. 2015](https://doi.org/10.5194/gmd-8-1677-2015))
 """
 from collections import namedtuple
@@ -13,7 +13,7 @@ import numpy as np
 DEFAULTS = namedtuple("_", ("rtol", "adaptive"))(rtol=1e-2, adaptive=True)
 
 
-class Displacement:
+class Displacement:  # pylint: disable=too-many-instance-attributes
     def __init__(
         self,
         enable_sedimentation=False,
@@ -48,6 +48,12 @@ class Displacement:
             courant_field = (
                 np.full((self.grid[0] + 1, self.grid[1]), np.nan),
                 np.full((self.grid[0], self.grid[1] + 1), np.nan),
+            )
+        elif self.dimension == 3:
+            courant_field = (
+                np.full((self.grid[0] + 1, self.grid[1], self.grid[2]), np.nan),
+                np.full((self.grid[0], self.grid[1] + 1, self.grid[2]), np.nan),
+                np.full((self.grid[0], self.grid[1], self.grid[2] + 1), np.nan),
             )
         else:
             raise NotImplementedError()

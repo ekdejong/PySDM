@@ -33,11 +33,10 @@ class PairMethods(BackendMethods):
         *, cell_start, is_first_in_pair, cell_id, cell_idx, idx, length
     ):
         for i in numba.prange(length - 1):  # pylint: disable=not-an-iterable
-            is_first_in_pair[i] = (
-                cell_id[idx[i]] == cell_id[idx[i + 1]]
-                and (i - cell_start[cell_idx[cell_id[idx[i]]]]) % 2 == 0
-            )
-        is_first_in_pair[-1] = False
+            is_in_same_cell = cell_id[idx[i]] == cell_id[idx[i + 1]]
+            is_even_index = (i - cell_start[cell_idx[cell_id[idx[i]]]]) % 2 == 0
+            is_first_in_pair[i] = is_in_same_cell and is_even_index
+        is_first_in_pair[length - 1] = False
 
     @staticmethod
     def find_pairs(cell_start, is_first_in_pair, cell_id, cell_idx, idx):
@@ -61,6 +60,24 @@ class PairMethods(BackendMethods):
     @staticmethod
     def max_pair(data_out, data_in, is_first_in_pair, idx):
         return PairMethods.max_pair_body(
+            data_out.data,
+            data_in.data,
+            is_first_in_pair.indicator.data,
+            idx.data,
+            len(idx),
+        )
+
+    @staticmethod
+    @numba.njit(**conf.JIT_FLAGS)
+    def min_pair_body(data_out, data_in, is_first_in_pair, idx, length):
+        data_out[:] = 0
+        for i in numba.prange(length):  # pylint: disable=not-an-iterable
+            if is_first_in_pair[i]:
+                data_out[i // 2] = min(data_in[idx[i]], data_in[idx[i + 1]])
+
+    @staticmethod
+    def min_pair(data_out, data_in, is_first_in_pair, idx):
+        return PairMethods.min_pair_body(
             data_out.data,
             data_in.data,
             is_first_in_pair.indicator.data,
@@ -107,7 +124,7 @@ class PairMethods(BackendMethods):
     @numba.njit(**conf.JIT_FLAGS)
     def sum_pair_body(data_out, data_in, is_first_in_pair, idx, length):
         data_out[:] = 0
-        for i in numba.prange(length - 1):  # pylint: disable=not-an-iterable
+        for i in numba.prange(length):  # pylint: disable=not-an-iterable
             if is_first_in_pair[i]:
                 data_out[i // 2] = data_in[idx[i]] + data_in[idx[i + 1]]
 
