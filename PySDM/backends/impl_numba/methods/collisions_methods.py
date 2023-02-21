@@ -250,7 +250,6 @@ def straub_Nr(  # pylint: disable=too-many-arguments,unused-argument
     Nr4[i] = 1.0
     Nrt[i] = Nr1[i] + Nr2[i] + Nr3[i] + Nr4[i]
 
-
 class CollisionsMethods(BackendMethods):
     def __init__(self):
         BackendMethods.__init__(self)
@@ -320,6 +319,21 @@ class CollisionsMethods(BackendMethods):
                 flag_zero_multiplicity(j, k, multiplicity, healthy)
 
         self.__collision_coalescence_breakup_body = __collision_coalescence_breakup_body
+
+        if self.formulae.fragmentation_function.__name__ == "McFarquharNf":
+            mcfarquhar_p = self.formulae.fragmentation_function.cdf
+            @numba.njit(**{**conf.JIT_FLAGS, "fastmath": self.formulae.fastmath})
+            def __mcfarquhar_fragmentation_body(
+                *, deltaS, W, CKE, dsdl, ds, v_max, frag_size, rand, mu_lnf, sigma_lnf, H_sf, sigma_lns, mu_lnd, sigma_lnd, sigma_ld,
+            ):
+                for i in numba.prange(  # pylint: disable=not-an-iterable
+                    len(frag_size)
+                ):
+                    frag_size[i] = mcfarquhar_p(
+                        rand[i], 
+                    )
+
+            self.__mcfarquhar_fragmentation_body = __mcfarquhar_fragmentation_body
 
         if self.formulae.fragmentation_function.__name__ == "Straub2010Nf":
             straub_p1 = self.formulae.fragmentation_function.p1
@@ -698,6 +712,56 @@ class CollisionsMethods(BackendMethods):
             sigma=sigma,
             frag_size=frag_size.data,
             rand=rand.data,
+        )
+        self.__fragmentation_limiters(
+            n_fragment=n_fragment.data,
+            frag_size=frag_size.data,
+            v_max=v_max.data,
+            x_plus_y=x_plus_y.data,
+            vmin=vmin,
+            nfmax=nfmax,
+        )
+
+    def mcfarquhar_fragmentation(
+        # pylint: disable=too-many-arguments,too-many-locals
+        self,
+        *,
+        n_fragment,
+        deltaS,
+        W,
+        CKE,
+        dsdl,
+        ds,
+        frag_size,
+        v_max,
+        x_plus_y,
+        rand,
+        vmin,
+        nfmax,
+        mu_lnf,
+        sigma_lnf,
+        H_sf,
+        sigma_lns,
+        mu_lnd,
+        sigma_lnd,
+        sigma_ld,
+    ):
+        self.__mcfarquhar_fragmentation_body(
+            deltaS=deltaS.data,
+            W=W.data,
+            CKE=CKE.data,
+            dsdl=dsdl.data,
+            ds=ds.data,
+            frag_size=frag_size.data,
+            v_max=v_max.data,
+            rand=rand.data,
+            mu_lnf=mu_lnf.data,
+            sigma_lnf=sigma_lnf.data,
+            H_sf=H_sf.data,
+            sigma_lns=sigma_lns.data,
+            mu_lnd=mu_lnd.data,
+            sigma_lnd=sigma_lnd.data,
+            sigma_ld=sigma_ld.data,
         )
         self.__fragmentation_limiters(
             n_fragment=n_fragment.data,
