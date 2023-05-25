@@ -61,7 +61,7 @@ class Straub2010Nf:
             self.arrays[key] = self.particulator.PairwiseStorage.empty(
                 self.particulator.n_sd // 2, dtype=float
             )
-        for key in (&#34;Nr1&#34;, &#34;Nr2&#34;, &#34;Nr3&#34;, &#34;Nr4&#34;, &#34;Nrt&#34;):
+        for key in (&#34;Nr1&#34;, &#34;Nr2&#34;, &#34;Nr3&#34;, &#34;Nr4&#34;, &#34;Nrt&#34;, &#34;d34&#34;):
             self.straub_tmp[key] = self.particulator.PairwiseStorage.empty(
                 self.particulator.n_sd // 2, dtype=float
             )
@@ -76,12 +76,11 @@ class Straub2010Nf:
 
         # compute the dimensionless numbers and CW=CKE * We
         self.arrays[&#34;tmp&#34;].sum(self.particulator.attributes[&#34;volume&#34;], is_first_in_pair)
-        self.arrays[&#34;Sc&#34;][:] = self.arrays[&#34;tmp&#34;][:]
+        self.arrays[&#34;Sc&#34;].fill(self.arrays[&#34;tmp&#34;])
         self.arrays[&#34;Sc&#34;] **= 2 / 3
         self.arrays[&#34;Sc&#34;] *= (
             self.const.PI * self.const.sgm_w * (6 / self.const.PI) ** (2 / 3)
         )
-        self.arrays[&#34;tmp&#34;] *= 2
         self.arrays[&#34;tmp2&#34;].distance(
             self.particulator.attributes[&#34;terminal velocity&#34;], is_first_in_pair
         )
@@ -91,14 +90,14 @@ class Straub2010Nf:
         )
         self.arrays[&#34;CKE&#34;].divide_if_not_zero(self.arrays[&#34;tmp&#34;])
         self.arrays[&#34;CKE&#34;] *= self.arrays[&#34;tmp2&#34;]
-        self.arrays[&#34;CKE&#34;] *= self.const.rho_w
+        self.arrays[&#34;CKE&#34;] *= self.const.rho_w / 2
 
-        self.arrays[&#34;We&#34;][:] = self.arrays[&#34;CKE&#34;][:]
+        self.arrays[&#34;We&#34;].fill(self.arrays[&#34;CKE&#34;])
         self.arrays[&#34;We&#34;].divide_if_not_zero(self.arrays[&#34;Sc&#34;])
 
-        self.arrays[&#34;CW&#34;][:] = self.arrays[&#34;We&#34;][:]
+        self.arrays[&#34;CW&#34;].fill(self.arrays[&#34;We&#34;])
         self.arrays[&#34;CW&#34;] *= self.arrays[&#34;CKE&#34;]
-        self.arrays[&#34;CW&#34;] /= si.joule * 1e-6  # convert to µJ
+        self.arrays[&#34;CW&#34;] /= si.uJ
 
         self.arrays[&#34;gam&#34;].max(self.particulator.attributes[&#34;radius&#34;], is_first_in_pair)
         self.arrays[&#34;tmp&#34;].min(self.particulator.attributes[&#34;radius&#34;], is_first_in_pair)
@@ -123,6 +122,7 @@ class Straub2010Nf:
             Nr3=self.straub_tmp[&#34;Nr3&#34;],
             Nr4=self.straub_tmp[&#34;Nr4&#34;],
             Nrt=self.straub_tmp[&#34;Nrt&#34;],
+            d34=self.straub_tmp[&#34;d34&#34;],
         )</code></pre>
 </details>
 </section>
@@ -173,7 +173,7 @@ class Straub2010Nf:
             self.arrays[key] = self.particulator.PairwiseStorage.empty(
                 self.particulator.n_sd // 2, dtype=float
             )
-        for key in (&#34;Nr1&#34;, &#34;Nr2&#34;, &#34;Nr3&#34;, &#34;Nr4&#34;, &#34;Nrt&#34;):
+        for key in (&#34;Nr1&#34;, &#34;Nr2&#34;, &#34;Nr3&#34;, &#34;Nr4&#34;, &#34;Nrt&#34;, &#34;d34&#34;):
             self.straub_tmp[key] = self.particulator.PairwiseStorage.empty(
                 self.particulator.n_sd // 2, dtype=float
             )
@@ -188,12 +188,11 @@ class Straub2010Nf:
 
         # compute the dimensionless numbers and CW=CKE * We
         self.arrays[&#34;tmp&#34;].sum(self.particulator.attributes[&#34;volume&#34;], is_first_in_pair)
-        self.arrays[&#34;Sc&#34;][:] = self.arrays[&#34;tmp&#34;][:]
+        self.arrays[&#34;Sc&#34;].fill(self.arrays[&#34;tmp&#34;])
         self.arrays[&#34;Sc&#34;] **= 2 / 3
         self.arrays[&#34;Sc&#34;] *= (
             self.const.PI * self.const.sgm_w * (6 / self.const.PI) ** (2 / 3)
         )
-        self.arrays[&#34;tmp&#34;] *= 2
         self.arrays[&#34;tmp2&#34;].distance(
             self.particulator.attributes[&#34;terminal velocity&#34;], is_first_in_pair
         )
@@ -203,14 +202,14 @@ class Straub2010Nf:
         )
         self.arrays[&#34;CKE&#34;].divide_if_not_zero(self.arrays[&#34;tmp&#34;])
         self.arrays[&#34;CKE&#34;] *= self.arrays[&#34;tmp2&#34;]
-        self.arrays[&#34;CKE&#34;] *= self.const.rho_w
+        self.arrays[&#34;CKE&#34;] *= self.const.rho_w / 2
 
-        self.arrays[&#34;We&#34;][:] = self.arrays[&#34;CKE&#34;][:]
+        self.arrays[&#34;We&#34;].fill(self.arrays[&#34;CKE&#34;])
         self.arrays[&#34;We&#34;].divide_if_not_zero(self.arrays[&#34;Sc&#34;])
 
-        self.arrays[&#34;CW&#34;][:] = self.arrays[&#34;We&#34;][:]
+        self.arrays[&#34;CW&#34;].fill(self.arrays[&#34;We&#34;])
         self.arrays[&#34;CW&#34;] *= self.arrays[&#34;CKE&#34;]
-        self.arrays[&#34;CW&#34;] /= si.joule * 1e-6  # convert to µJ
+        self.arrays[&#34;CW&#34;] /= si.uJ
 
         self.arrays[&#34;gam&#34;].max(self.particulator.attributes[&#34;radius&#34;], is_first_in_pair)
         self.arrays[&#34;tmp&#34;].min(self.particulator.attributes[&#34;radius&#34;], is_first_in_pair)
@@ -235,6 +234,7 @@ class Straub2010Nf:
             Nr3=self.straub_tmp[&#34;Nr3&#34;],
             Nr4=self.straub_tmp[&#34;Nr4&#34;],
             Nrt=self.straub_tmp[&#34;Nrt&#34;],
+            d34=self.straub_tmp[&#34;d34&#34;],
         )</code></pre>
 </details>
 <h3>Methods</h3>
@@ -264,7 +264,7 @@ class Straub2010Nf:
         self.arrays[key] = self.particulator.PairwiseStorage.empty(
             self.particulator.n_sd // 2, dtype=float
         )
-    for key in (&#34;Nr1&#34;, &#34;Nr2&#34;, &#34;Nr3&#34;, &#34;Nr4&#34;, &#34;Nrt&#34;):
+    for key in (&#34;Nr1&#34;, &#34;Nr2&#34;, &#34;Nr3&#34;, &#34;Nr4&#34;, &#34;Nrt&#34;, &#34;d34&#34;):
         self.straub_tmp[key] = self.particulator.PairwiseStorage.empty(
             self.particulator.n_sd // 2, dtype=float
         )</code></pre>
